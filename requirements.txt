@@ -1,14 +1,19 @@
 # Core Framework
 streamlit
 langchain
+
 # LangChain Integrations
 langchain-chroma
 langchain-ollama
+langchain-groq
 langchain-text-splitters
 langchain-community
+
 # Vector Store
 chromadb
+
 # PDF Processing
 pypdf
+
 # Utilities
 python-dotenv

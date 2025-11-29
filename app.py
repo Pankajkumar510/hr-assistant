@@ -1,4 +1,5 @@
 import streamlit as st
+import html
 from agent.classifier import classify_intent
 from agent.policy_agent import PolicyAgent
 from agent.workflow_agent import WorkflowAgent
@@ -213,28 +214,13 @@ with col_main:
     st.markdown("### 💬 Conversation")
     
     if st.session_state.history:
-        chat_html = '<div class="chat-container">'
         for sender, msg in st.session_state.history:
             if sender == "user":
-                chat_html += f'''
-                <div style="display: flex; justify-content: flex-end;">
-                    <div class="user-message">
-                        <div class="message-label">You</div>
-                        {msg}
-                    </div>
-                </div>
-                '''
+                with st.chat_message("user"):
+                    st.write(msg)
             else:
-                chat_html += f'''
-                <div style="display: flex; justify-content: flex-start;">
-                    <div class="bot-message">
-                        <div class="message-label">🤖 HR Assistant</div>
-                        {msg}
-                    </div>
-                </div>
-                '''
-        chat_html += '</div>'
-        st.markdown(chat_html, unsafe_allow_html=True)
+                with st.chat_message("assistant"):
+                    st.write(msg)
     else:
         st.info("👋 Hi! Ask me anything about HR policies, leave management, or company guidelines.")
     

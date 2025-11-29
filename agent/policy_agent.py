@@ -10,7 +10,8 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnablePassthrough
-from langchain_ollama import OllamaEmbeddings, ChatOllama
+from langchain_ollama import OllamaEmbeddings
+from langchain_groq import ChatGroq
 from pypdf import PdfReader
 
 log = logging.getLogger(__name__)
@@ -61,8 +62,12 @@ class PolicyAgent:
 
             self.retriever = self.db.as_retriever(search_kwargs={"k": 3})
             
-            # Use Ollama LLM (free, local) - tinyllama for faster responses
-            llm = ChatOllama(model="tinyllama", temperature=0)
+            # Use Groq LLM (FREE & fast cloud API)
+            llm = ChatGroq(
+                model="llama-3.1-8b-instant",
+                temperature=0,
+                api_key=os.getenv("GROQ_API_KEY")
+            )
             
             prompt = ChatPromptTemplate.from_template("""Answer the question based only on the following context:
 
@@ -83,7 +88,7 @@ Answer:""")
             )
             
             self.available = True
-            log.info("PolicyAgent initialized successfully with Ollama.")
+            log.info("PolicyAgent initialized successfully with Groq.")
             
         except Exception as e:
             log.exception("Error initializing PolicyAgent: %s", e)
@@ -93,7 +98,7 @@ Answer:""")
         if not self.available or self.chain is None:
             if not os.path.exists(self.pdf_path):
                 return ("Policy document not available. Please add the PDF to `data/Corporate_IT_HR_Manual.pdf`.", [])
-            return ("PolicyAgent is not available. Make sure Ollama is running.", [])
+            return ("PolicyAgent is not available. Make sure GROQ_API_KEY is set in .env file.", [])
         try:
             result = self.chain.invoke(q)
             return result, []
